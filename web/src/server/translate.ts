@@ -119,6 +119,24 @@ function runCli(config: CliConfig, cwd: string, args: string[]): Promise<CliRun>
   });
 }
 
+/**
+ * The CLI exits 3 when the OCR tools on this server are installed and could not run (no
+ * writable temp directory, no poppler, a tesseract that exits non-zero), and prints one
+ * line holding the error's class and nothing else. Matched strictly, because what this
+ * returns reaches a log line and the rest of stderr never may.
+ *
+ * Kept out of the message to the visitor: this is a fault here, so they are not told to
+ * try another document, and `/api/readyz` is already failing for the same reason.
+ */
+const OCR_UNAVAILABLE_EXIT = 3;
+const OCR_UNAVAILABLE_RE = /^ocr-unavailable: ([A-Za-z]+)$/m;
+const OCR_UNAVAILABLE_RETRY_SECONDS = 60;
+
+function ocrUnavailable(run: CliRun): string | null {
+  if (run.kind !== "exit" || run.code !== OCR_UNAVAILABLE_EXIT) return null;
+  return OCR_UNAVAILABLE_RE.exec(run.stderr)?.[1] ?? "unknown";
+}
+
 /** What `-f json+md` prints: one extraction, both formats. See `render.to_bundle`. */
 interface Bundle {
   readonly report: unknown;
@@ -186,6 +204,20 @@ async function translate(uploads: Upload[], config: ServerConfig, dir: string, i
       ok: false,
       message: `The translator stopped after ${seconds} seconds. Try fewer files at a time.`,
     });
+  }
+  const brokenOcr = ocrUnavailable(run);
+  if (brokenOcr) {
+    logFailure(id, `ocr-unavailable-${brokenOcr}`);
+    return failure(
+      503,
+      {
+        ok: false,
+        message:
+          "This server could not read a scanned page just now. Nothing is wrong with " +
+          "your document. Try again in a few minutes.",
+      },
+      { "retry-after": String(OCR_UNAVAILABLE_RETRY_SECONDS) },
+    );
   }
   if (run.kind === "exit" && run.code === 2) {
     const refused = fileFailure(run.stderr, uploads, dir);
