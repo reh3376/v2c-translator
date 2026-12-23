@@ -17,22 +17,22 @@
   },
   "packageManager": "pnpm@10.28.0",
   "dependencies": {
-    "@fontsource-variable/public-sans": "^5.3.0",
-    "@fontsource/ibm-plex-mono": "^5.3.0",
-    "motion": "^14.14.0",
-    "next": "16.4.6",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "motion": "^15.0.3",
+    "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^22.20.7",
-    "@types/react": "^19.3.3",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "16.4.6",
-    "typescript": "^5.9.3",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "16.5.2",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
 }
